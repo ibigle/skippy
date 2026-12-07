@@ -1,4 +1,4 @@
 {
-  "llama_upstream_sha": "918fe468dbaae80bcdaf975c1b368023f2578ead",
-  "patch_queue_sha256": "fe59ae31a761cd93f0c5aae8c8c3743e7dae8dc6b7342c23eaf409c4bac535ab"
+  "llama_upstream_sha": "6606b17dd38199a6320ea788536ab14007ebe60c",
+  "patch_queue_sha256": "0dce7f2e34cb145fa29284f0ae14fdac6d930c3034320ed205d059679a93ad51"
 }

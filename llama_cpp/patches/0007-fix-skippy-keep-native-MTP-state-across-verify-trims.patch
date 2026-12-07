@@ -1,4 +1,4 @@
-From 4b425d26ff07b67e59783a57899fe84fcfcb25d6 Mon Sep 17 00:00:00 2001
+From 4d291eccf85020172b7cb711f054cc21d0a98743 Mon Sep 17 00:00:00 2001
 From: Daniel Winter <danielwinterw@gmail.com>
 Date: Sat, 10 Oct 2026 17:10:06 +0100
 Subject: [PATCH] fix(skippy): keep native MTP state across verify trims
