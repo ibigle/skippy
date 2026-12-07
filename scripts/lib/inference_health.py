@@ -36,7 +36,7 @@ def indexed(run):
             if key in result:
                 raise ValueError("duplicate qualification measurement")
             if metric["measured"] is not None:
-                metric_value(metric["measured"], positive=metric["metric"] in (*AGENTX, *SMOKE))
+                metric_value(metric["measured"], positive=metric["metric"] in (*AGENTX, *CONTROLLED, *SMOKE))
             result[key] = metric
     return result
 
@@ -78,7 +78,8 @@ def health_view(report, run_id=None):
     timeline = [(run, rows) for run, rows in timeline if run["id"] != target["id"]]
     timeline.append((target, indexed(target)))
     current = indexed(target)
-    metrics = CONTROLLED if target.get("measurement_kind") == "controlled" else (*AGENTX, *SMOKE)
+    controlled = target.get("measurement_kind") == "controlled" or target.get("profile") == "nightly-performance"
+    metrics = CONTROLLED if controlled else (*AGENTX, *SMOKE)
     groups, chart_groups, counts = {}, {}, Counter()
     retained = {key: row for _, rows in timeline for key, row in rows.items()}
     for (configuration, workload, metric), retained_row in retained.items():

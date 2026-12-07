@@ -165,9 +165,12 @@ def latest_tables(view):
     if view["run"].get("measurement_kind") == "controlled":
         lines[3] = "Candidate medians and signed changes against the supplied baseline from the same experiment. Higher throughput and lower latency are better."
     grouped = {}
+    nightly_perf = view["run"].get("profile") == "nightly-performance"
     for config in view["configurations"]:
-        group = config.get("group") or ("Metal · Apple M3 Ultra" if config["id"].startswith("metal-") else
-                                        "Two Sparks" if config["id"].endswith("-split") else "One Spark")
+        default_group = (config["id"].split("/", 1)[0] if nightly_perf and "/" in config["id"]
+                         else "Metal · Apple M3 Ultra" if config["id"].startswith("metal-")
+                         else "Two Sparks" if config["id"].endswith("-split") else "One Spark")
+        group = config.get("group") or default_group
         grouped.setdefault(group, []).append(config)
     for heading, configs in grouped.items():
         if not configs:
@@ -253,6 +256,9 @@ def health_sections(view, charts, image_base_url=None, chart_format="png"):
                       "round ranges and sample counts are listed below. Range overlap is an uncertainty "
                       "note and does not replace the ±1% tolerance verdict. "
                       "These arm comparisons are not a time history. Diagnostic trace passes are excluded.", ""])
+    elif run.get("profile") == "nightly-performance":
+        lines.extend(["Medians over interleaved rounds on pinned hosts. Latency uses each round’s p50. "
+                      "Diagnostic trace passes are excluded.", ""])
     elif any(metric in view["metrics"] for metric in ("output_tok_s", "ttft_p95_ms", "itl_p95_ms")):
         lines.extend([
             'Two trials per configuration. Throughput and latency values are means of trial summaries. '
