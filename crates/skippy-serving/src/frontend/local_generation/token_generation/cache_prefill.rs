@@ -137,9 +137,13 @@ impl StageOpenAiBackend {
         let scheduler_prefill_tokens = Arc::clone(&prefill_tokens);
         let record_prefill_tokens = Arc::clone(&prefill_tokens);
         let mut scheduler_cache_stats = std::mem::take(cache_stats);
-        let cache_operation_deadline = cache_operation_deadline(
+        let prompt_tokens = request.prompt_token_ids.len();
+        let prefill_deadline = PrefillDeadline::start(
             self.generation_admission_timeout,
-            request.prompt_token_ids.len(),
+            prompt_tokens,
+            self.generation_limit.current_limit(),
+            self.generation_service_estimator
+                .estimated_prefill_ms(prompt_tokens),
         );
         // Disk metadata probes must not occupy the iteration worker or runtime.
         // Keep the original deadline: time spent here still consumes its budget.
@@ -157,7 +161,7 @@ impl StageOpenAiBackend {
             "feature-kv-restore-prefill-record",
             crate::frontend::iteration_scheduler::cache_runtime::CacheAwareRuntimeRequest {
                 operation_id: request.ids.request_id_string(),
-                deadline: cache_operation_deadline,
+                deadline: prefill_deadline.overall(),
                 cancellation: request.cancellation,
                 prompt_tokens: Arc::clone(&prefill_tokens),
                 priority: 0,
@@ -204,7 +208,7 @@ impl StageOpenAiBackend {
         if deferred_suffix_prefill && capacity.admitted {
             let prompt = PromptPrefill::begin(
                 session_id,
-                cache_operation_deadline,
+                prefill_deadline,
                 request.cancellation,
                 self.iteration_scheduler.prefilling(),
             );
@@ -320,7 +324,7 @@ impl StageOpenAiBackend {
                 let record_outcome = self.iteration_scheduler.execute_runtime_timed_bounded(
                     "feature-kv-record",
                     request.ids.request_id_string(),
-                    cache_operation_deadline,
+                    prefill_deadline.record(),
                     request.cancellation,
                     move |runtime| {
                         let record = scheduler_backend.record_and_evict_kv(

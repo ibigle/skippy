@@ -1,4 +1,4 @@
-use super::cache_deadline::cache_operation_deadline;
+use super::cache_deadline::PrefillDeadline;
 use super::dflash_decode::{DFlashDecodeState, DFlashSpanProgress};
 use super::native_mtp_decode::NativeMtpSpanProgress;
 use crate::frontend::NativeMtpDecodeOptions;
